@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Toko Produk Digital</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+    }
+    header {
+      background: #007bff;
+      padding: 15px;
+      color: white;
+      text-align: center;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+    .produk {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+    .card h3 {
+      margin: 10px 0;
+    }
+    .card button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .card button:hover {
+      background: #0056b3;
+    }
+    #keranjang {
+      margin-top: 30px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    #keranjang h2 {
+      margin-bottom: 15px;
+    }
+    #list-keranjang {
+      list-style: none;
+      padding: 0;
+    }
+    #list-keranjang li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .hapusBtn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .checkout-area {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+    .checkout-area button {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+    }
+    .waBtn {
+      background: green;
+    }
+    .waBtn:hover {
+      background: darkgreen;
+    }
+    .emailBtn {
+      background: #ff9800;
+    }
+    .emailBtn:hover {
+      background: #e68900;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Toko Produk Digital</h1>
+    <p>Pilih produk favoritmu, bayar mudah, langsung kirim!</p>
+  </header>
+
+  <div class="container">
+    <div class="produk" id="daftar-produk"></div>
+
+    <div id="keranjang">
+      <h2>🛒 Keranjang Belanja</h2>
+      <ul id="list-keranjang"></ul>
+      <p><strong>Total:</strong> Rp <span id="total">0</span></p>
+
+      <div class="checkout-area">
+        <button class="waBtn" onclick="checkout('wa')">Checkout via WhatsApp</button>
+        <button class="emailBtn" onclick="checkout('email')">Checkout via Email</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Daftar produk digital
+    const produk = [
+      { id: 1, nama: "E-book Belajar JavaScript", harga: 50000, gambar: "https://via.placeholder.com/250x150?text=E-book+JS" },
+      { id: 2, nama: "Template Website Portfolio", harga: 75000, gambar: "https://via.placeholder.com/250x150?text=Template+Portfolio" },
+      { id: 3, nama: "Software Kasir Digital", harga: 120000, gambar: "https://via.placeholder.com/250x150?text=Software+Kasir" },
+      { id: 4, nama: "Desain Poster Canva", harga: 40000, gambar: "https://via.placeholder.com/250x150?text=Poster+Canva" }
+    ];
+
+    let keranjang = [];
+    let total = 0;
+
+    // Tampilkan produk
+    const daftarProduk = document.getElementById("daftar-produk");
+    produk.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${item.gambar}" alt="${item.nama}">
+        <h3>${item.nama}</h3>
+        <p>Harga: Rp ${item.harga.toLocaleString()}</p>
+        <button onclick="tambahKeKeranjang(${item.id})">Tambah ke Keranjang</button>
+      `;
+      daftarProduk.appendChild(card);
+    });
+
+    // Tambah ke keranjang
+    function tambahKeKeranjang(id) {
+      const barang = produk.find(p => p.id === id);
+      keranjang.push(barang);
+      total += barang.harga;
+      updateKeranjang();
+    }
+
+    // Hapus dari keranjang
+    function hapusDariKeranjang(index) {
+      total -= keranjang[index].harga;
+      keranjang.splice(index, 1);
+      updateKeranjang();
+    }
+
+    // Update tampilan keranjang
+    function updateKeranjang() {
+      const listKeranjang = document.getElementById("list-keranjang");
+      listKeranjang.innerHTML = "";
+      keranjang.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${item.nama} - Rp ${item.harga.toLocaleString()} 
+          <button class="hapusBtn" onclick="hapusDariKeranjang(${index})">X</button>`;
+        listKeranjang.appendChild(li);
+      });
+      document.getElementById("total").textContent = total.toLocaleString();
+    }
+
+    // Checkout via WhatsApp atau Email
+    function checkout(method) {
+      if (keranjang.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+
+      let pesan = "Halo, saya ingin membeli produk berikut:%0A";
+      keranjang.forEach(item => {
+        pesan += `- ${item.nama} (Rp ${item.harga.toLocaleString()})%0A`;
+      });
+      pesan += `%0ATotal: Rp ${total.toLocaleString()}`;
+
+      if (method === "wa") {
+        let nomorWA = "081330900810"; // Ganti dengan nomor WA kamu
+        let url = `https://wa.me/${nomorWA}?text=${pesan}`;
+        window.open(url, "_blank");
+      } else if (method === "email") {
+        let emailTujuan = "emailkamu@example.com"; // Ganti dengan email kamu
+        let subject = "Pesanan Produk Digital";
+        let body = decodeURIComponent(pesan.replace(/%0A/g, "\n"));
+        let url = `mailto:${emailTujuan}?subject=${subject}&body=${body}`;
+        window.open(url, "_blank");
+      }
+    }
+  </script>
+</body>
+</html>
